@@ -58,7 +58,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 # STEP 7: add the next line here (not before Step 5 is done):
-                # "portal.context.roles",
+                "portal.context.roles",
             ],
         },
     },

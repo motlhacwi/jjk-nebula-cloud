@@ -1,0 +1,78 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>{{ inst.identifier }}
+  <span class="badge bg-{{ inst.badge }}">{{ inst.status_label }}</span>
+  {% if inst.simulated %}<span class="badge badge-sim">SIMULATED - not a live cloud resource</span>{% endif %}
+</h2>
+<div class="card mb-3"><div class="card-body">
+  <p><strong>Customer:</strong> {{ inst.tenant.name }}<br>
+     <strong>Service:</strong> {{ inst.offering.name }}<br>
+     <strong>Environment:</strong> {{ inst.environment }}<br>
+     <strong>Endpoint / reference:</strong> {{ inst.endpoint }}<br>
+     <strong>Configuration:</strong> {{ inst.config_summary }}<br>
+     <strong>Started:</strong> {{ inst.started_at|date:"Y-m-d H:i"|default:"not yet" }}<br>
+     <strong>Validation evidence:</strong> {{ inst.validation_evidence|default:"none recorded" }}</p>
+  {% if inst.request %}<a href="{% url 'request_detail' inst.request.pk %}">Open the request</a>{% endif %}
+</div></div>
+
+{% if can_activate %}
+<form method="post" action="{% url 'instance_activate' inst.pk %}" class="mb-3">
+  {% csrf_token %}
+  <label class="form-label">Validation evidence (required before activation)</label>
+  <textarea name="evidence" class="form-control" rows="3"
+    placeholder="e.g. Endpoint reachable, health check passed (simulated)"
+    >{{ inst.validation_evidence }}</textarea>
+  <button class="btn btn-nebula mt-2">Activate service</button>
+</form>
+{% endif %}
+
+{% if buttons %}
+<form method="post" action="{% url 'instance_transition' inst.pk %}" class="mb-3">
+  {% csrf_token %}
+  {% for value, text in buttons %}
+  <button name="status" value="{{ value }}" class="btn btn-outline-primary me-2">{{ text }}</button>
+  {% endfor %}
+</form>
+{% endif %}
+
+<div class="row">
+  <div class="col-md-6">
+    <h5>Resources</h5>
+    <ul>{% for a in allocations %}
+      <li>{{ a.cpu }} vCPU, {{ a.memory_gb }} GB RAM, {{ a.storage_gb }} GB storage</li>
+    {% empty %}<li>None recorded</li>{% endfor %}</ul>
+    <h5>Usage summary (simulated)</h5>
+    <ul>{% for u in usage %}<li>{{ u.metric }}: {{ u.total }}</li>
+    {% empty %}<li>No usage yet</li>{% endfor %}</ul>
+    <h5>Backups</h5>
+    <ul>{% for b in backups %}
+      <li>{{ b.policy }} - last result: {{ b.result|default:"none" }} -
+        restore test: <strong>{{ b.restore_test_status }}</strong>
+        {% if b.restore_test_status == "NOT_TESTED" %}(not proven recoverable){% endif %}</li>
+    {% empty %}<li>No backup records</li>{% endfor %}</ul>
+  </div>
+  <div class="col-md-6">
+    <h5>Deployment records</h5>
+    <ul>{% for d in deployments %}
+      <li>{{ d.created_at|date:"Y-m-d H:i" }} - {{ d.outcome }} - {{ d.environment }}</li>
+    {% empty %}<li>None</li>{% endfor %}</ul>
+    <h5>Monitoring events (mock)</h5>
+    <ul>{% for e in events %}<li>{{ e.severity }}: {{ e.message }}</li>
+    {% empty %}<li>None</li>{% endfor %}</ul>
+    {% if show_billing %}
+    <h5>Invoices (simulated)</h5>
+    <ul>{% for inv in invoices %}
+      <li>{{ inv.reference }} - {{ inv.currency }} {{ inv.amount }}
+        - due {{ inv.due_date }} - {{ inv.payment_status }}</li>
+    {% empty %}<li>None</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+</div>
+{# STEP 10 | at the very bottom, above the endblock line #}
+{% if is_customer %}
+<p><a class="btn btn-nebula" href="{% url 'ticket_create' %}">Report a problem</a></p>
+{% else %}
+<p><a class="btn btn-nebula" href="{% url 'ticket_list' %}">Tickets</a></p>
+{% endif %}
+{# END #}
+{% endblock %}

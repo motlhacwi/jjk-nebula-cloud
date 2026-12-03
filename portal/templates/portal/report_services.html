@@ -1,0 +1,25 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>Report: active services by customer and service type</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <select name="tenant" class="form-select">
+      <option value="">All customers</option>
+      {% for t in tenants %}
+      <option value="{{ t.id }}" {% if tenant_id == t.id|stringformat:"d" %}selected{% endif %}>
+        {{ t.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><input type="date" name="from" value="{{ date_from }}" class="form-control"></div>
+  <div class="col-md-3"><input type="date" name="to" value="{{ date_to }}" class="form-control"></div>
+  <div class="col-md-2"><button class="btn btn-nebula w-100">Apply</button></div>
+</form>
+<table class="table table-striped bg-white">
+  <tr><th>Customer</th><th>Service category</th><th>Active services</th></tr>
+  {% for r in table %}
+  <tr><td>{{ r.tenant__name }}</td><td>{{ r.offering__category__name }}</td><td>{{ r.total }}</td></tr>
+  {% empty %}<tr><td colspan="3">No data for these filters.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

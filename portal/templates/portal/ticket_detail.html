@@ -1,0 +1,38 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>Ticket #{{ t.id }} <span class="badge bg-{{ t.badge }}">{{ t.status_label }}</span></h2>
+<div class="card mb-3"><div class="card-body">
+  <p><strong>Customer:</strong> {{ t.tenant.name }}<br>
+     <strong>Service:</strong> {{ t.instance|default:"-" }}<br>
+     <strong>Category:</strong> {{ t.category }} | <strong>Severity:</strong> {{ t.severity }}<br>
+     <strong>Raised by:</strong> {{ t.created_by.username }}<br>
+     <strong>Assignee:</strong> {{ t.assignee|default:"not assigned" }}<br>
+     <strong>First response:</strong> {{ t.responded_at|date:"Y-m-d H:i"|default:"none yet" }}<br>
+     <strong>Resolved:</strong> {{ t.resolved_at|date:"Y-m-d H:i"|default:"not yet" }}</p>
+  <p>{{ t.description|linebreaksbr }}</p>
+</div></div>
+{% if buttons %}
+<form method="post" action="{% url 'ticket_transition' t.pk %}" class="mb-3">
+  {% csrf_token %}
+  {% if is_support %}
+  <select name="assignee" class="form-select mb-2" style="max-width:300px">
+    <option value="">Assign to me</option>
+    {% for s in supporters %}<option value="{{ s.id }}">{{ s.username }}</option>{% endfor %}
+  </select>
+  <input class="form-control mb-2" name="note" placeholder="Update note (saved in the audit log)">
+  {% endif %}
+  {% for value, text in buttons %}
+  <button name="status" value="{{ value }}" class="btn btn-nebula me-2 mb-2">{{ text }}</button>
+  {% endfor %}
+</form>
+{% endif %}
+<h5>History</h5>
+<table class="table table-sm bg-white">
+  <tr><th>When</th><th>Who</th><th>What</th><th>Result</th><th>Details</th></tr>
+  {% for h in history %}
+  <tr><td>{{ h.created_at|date:"Y-m-d H:i" }}</td><td>{{ h.actor|default:"-" }}</td>
+      <td>{{ h.action }}</td><td>{{ h.outcome }}</td><td>{{ h.details }}</td></tr>
+  {% endfor %}
+</table>
+<a href="{% url 'ticket_list' %}">Back to tickets</a>
+{% endblock %}

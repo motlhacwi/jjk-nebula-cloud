@@ -1,0 +1,66 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>Request #{{ req.id }}
+  <span class="badge bg-{{ req.badge }}">{{ req.status_label }}</span></h2>
+<div class="card mb-3"><div class="card-body">
+  <p><strong>Customer:</strong> {{ req.tenant.name }}<br>
+     <strong>Service:</strong> {{ req.offering.name }}<br>
+     <strong>Type:</strong> {{ req.get_request_type_display }}<br>
+     <strong>Plan:</strong> {{ req.plan }}<br>
+     <strong>Requested by:</strong> {{ req.requested_by.username }}<br>
+     <strong>Assigned engineer:</strong> {{ req.assigned_engineer|default:"not assigned" }}</p>
+  <p><strong>Configuration notes:</strong><br>{{ req.config_notes|linebreaksbr }}</p>
+  {% if req.review_note %}<p><strong>Review note:</strong> {{ req.review_note }}</p>{% endif %}
+  {# STEP 9 | inside the card, after the Review note line #}
+  {% if req.instance %}
+  <p><a href="{% url 'instance_detail' req.instance.pk %}">Open the service record</a></p>
+  {% endif %}
+  {# END #}
+</div></div>
+
+{% if buttons %}
+<form method="post" action="{% url 'request_transition' req.pk %}" class="mb-3">
+  {% csrf_token %}
+  {% if is_ops %}
+  <input class="form-control mb-2" name="note"
+         placeholder="Note or reason (saved in the audit log)">
+  {% endif %}
+  {% for value, text in buttons %}
+  <button name="status" value="{{ value }}" class="btn btn-nebula me-2 mb-2">{{ text }}</button>
+  {% endfor %}
+</form>
+{% endif %}
+
+{% if can_assign %}
+<form method="post" action="{% url 'request_assign' req.pk %}" class="row g-2 mb-3">
+  {% csrf_token %}
+  <div class="col-md-4">
+    <select name="engineer" class="form-select">
+      <option value="">Choose engineer</option>
+      {% for e in engineers %}<option value="{{ e.id }}">{{ e.username }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><button class="btn btn-outline-primary">Assign engineer</button></div>
+</form>
+{% endif %}
+
+{# STEP 9 | below the assign-engineer form, above History #}
+{% if can_provision %}
+<form method="post" action="{% url 'provision' req.pk %}" class="mb-3">
+  {% csrf_token %}
+  <button class="btn btn-nebula">Run simulated provisioning</button>
+  <span class="text-muted">Nothing real is created. This is a simulation.</span>
+</form>
+{% endif %}
+{# END #}
+
+<h5>History</h5>
+<table class="table table-sm bg-white">
+  <tr><th>When</th><th>Who</th><th>What</th><th>Result</th><th>Details</th></tr>
+  {% for h in history %}
+  <tr><td>{{ h.created_at|date:"Y-m-d H:i" }}</td><td>{{ h.actor|default:"-" }}</td>
+      <td>{{ h.action }}</td><td>{{ h.outcome }}</td><td>{{ h.details }}</td></tr>
+  {% endfor %}
+</table>
+<a href="{% url 'request_list' %}">Back to requests</a>
+{% endblock %}

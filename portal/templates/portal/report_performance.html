@@ -1,0 +1,38 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>Report: request and ticket performance</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <select name="tenant" class="form-select">
+      <option value="">All customers</option>
+      {% for t in tenants %}
+      <option value="{{ t.id }}" {% if tenant_id == t.id|stringformat:"d" %}selected{% endif %}>
+        {{ t.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><input type="date" name="from" value="{{ date_from }}" class="form-control"></div>
+  <div class="col-md-3"><input type="date" name="to" value="{{ date_to }}" class="form-control"></div>
+  <div class="col-md-2"><button class="btn btn-nebula w-100">Apply</button></div>
+</form>
+<div class="row">
+  <div class="col-md-6">
+    <h5>Requests by status</h5>
+    <table class="table table-striped bg-white">
+      <tr><th>Status</th><th>Count</th></tr>
+      {% for r in request_rows %}<tr><td>{{ r.status }}</td><td>{{ r.total }}</td></tr>
+      {% empty %}<tr><td colspan="2">No requests.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="col-md-6">
+    <h5>Tickets by status</h5>
+    <table class="table table-striped bg-white">
+      <tr><th>Status</th><th>Count</th></tr>
+      {% for r in ticket_rows %}<tr><td>{{ r.status }}</td><td>{{ r.total }}</td></tr>
+      {% empty %}<tr><td colspan="2">No tickets.</td></tr>{% endfor %}
+    </table>
+    <p><strong>Average time to resolve:</strong>
+      {% if avg_minutes %}{{ avg_minutes }} minutes{% else %}no resolved tickets yet{% endif %}</p>
+  </div>
+</div>
+{% endblock %}

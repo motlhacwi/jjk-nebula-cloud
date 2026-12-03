@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>New service request</h2>
+<form method="post" class="col-md-7">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-nebula">Submit request</button>
+  <a class="btn btn-link" href="{% url 'catalogue' %}">Cancel</a>
+</form>
+{% endblock %}

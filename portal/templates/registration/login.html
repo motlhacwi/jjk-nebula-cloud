@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}
+{% block title %}Log in - JJK Nebula Cloud{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h2>Log in</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-nebula">Log in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

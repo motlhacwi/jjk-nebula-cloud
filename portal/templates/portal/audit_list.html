@@ -1,0 +1,20 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>Audit trail</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}"
+       placeholder="Search action, record type or user"></div>
+  <div class="col-md-2"><button class="btn btn-nebula w-100">Search</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-sm table-striped bg-white">
+  <tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>Result</th><th>Details</th></tr>
+  {% for h in rows %}
+  <tr><td>{{ h.created_at|date:"Y-m-d H:i:s" }}</td><td>{{ h.actor|default:"-" }}</td>
+    <td>{{ h.action }}</td><td>{{ h.record_type }} #{{ h.record_id }}</td>
+    <td>{{ h.outcome }}</td><td>{{ h.details }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+<p class="text-muted">Showing the latest 200 entries. The audit trail is read-only.</p>
+{% endblock %}

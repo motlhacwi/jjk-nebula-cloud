@@ -1,0 +1,39 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>Operations dashboard</h2>
+<div class="row row-cols-2 row-cols-md-3 g-3 mb-4">
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <div class="display-6">{{ awaiting_review }}</div>
+    <a href="{% url 'request_list' %}?status=SUBMITTED">Requests awaiting review</a></div></div></div>
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <div class="display-6">{{ awaiting_info }}</div>
+    <a href="{% url 'request_list' %}?status=AWAITING_INFO">Awaiting customer info</a></div></div></div>
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <div class="display-6">{{ provisioning_queue }}</div>
+    <a href="{% url 'request_list' %}?status=APPROVED">Provisioning queue</a></div></div></div>
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <div class="display-6">{{ active_services }}</div>
+    <a href="{% url 'instance_list' %}?status=ACTIVE">Active services</a></div></div></div>
+  <div class="col"><div class="card text-center border-danger"><div class="card-body">
+    <div class="display-6">{{ problem_services }}</div>
+    <a href="{% url 'instance_list' %}">Degraded or failed services</a></div></div></div>
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <div class="display-6">{{ open_incidents }}</div>
+    <a href="{% url 'ticket_list' %}">Open incidents</a></div></div></div>
+</div>
+<div class="row">
+  <div class="col-md-6">
+    <h5>Exceptions</h5>
+    <ul>{% for i in exceptions %}
+      <li><a href="{% url 'instance_detail' i.pk %}">{{ i.identifier }}</a>
+        ({{ i.tenant.name }}) - {{ i.status_label }}</li>
+    {% empty %}<li>No degraded or failed services.</li>{% endfor %}</ul>
+  </div>
+  <div class="col-md-6">
+    <h5>Unacknowledged monitoring events (mock)</h5>
+    <ul>{% for e in events %}
+      <li>{{ e.severity }} - {{ e.instance.identifier }}: {{ e.message }}</li>
+    {% empty %}<li>No open events.</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

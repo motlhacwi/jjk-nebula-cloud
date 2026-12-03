@@ -1,0 +1,43 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>Service catalogue</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}"
+       placeholder="Search services"></div>
+  <div class="col-md-3">
+    <select class="form-select" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+      <option value="{{ c.id }}" {% if cat == c.id|stringformat:"d" %}selected{% endif %}>
+        {{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="sort">
+      <option value="name" {% if sort == "name" %}selected{% endif %}>Sort: name</option>
+      <option value="category__name" {% if sort == "category__name" %}selected{% endif %}>
+        Sort: category</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-nebula w-100">Filter</button></div>
+</form>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+  {% for o in items %}
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <span class="badge bg-info text-dark">{{ o.category.name }}</span>
+        <h5 class="mt-2">{{ o.name }}</h5>
+        <p class="text-muted">{{ o.description }}</p>
+        <p><strong>{{ o.price_model|default:"Price on request" }}</strong>
+          {% if o.quote_required %}<span class="badge bg-warning text-dark">Quote</span>{% endif %}</p>
+        <a class="btn btn-sm btn-nebula" href="{% url 'offering_detail' o.pk %}">Details</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p>No services match your search.</p>
+  {% endfor %}
+</div>
+{% endblock %}

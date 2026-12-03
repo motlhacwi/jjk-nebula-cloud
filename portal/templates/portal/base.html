@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}JJK Nebula Cloud{% endblock %}</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <style>
+    :root { --navy: #0A1F3D; --cyan: #1ECBE1; --gold: #C69A2E; }
+    .navbar { background: var(--navy); border-bottom: 3px solid var(--gold); }
+    .navbar .nav-link, .navbar-brand { color: #fff; }
+    .navbar .nav-link:hover { color: var(--cyan); }
+    h1, h2, h3, h4 { color: var(--navy); }
+    .btn-nebula { background: var(--navy); color: #fff; }
+    .btn-nebula:hover { background: var(--cyan); color: var(--navy); }
+    .badge-sim { background: var(--gold); color: #fff; }
+    footer { color: #667; font-size: .85rem; }
+  </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+      JJK <span style="color:#1ECBE1">Nebula</span> Cloud</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'catalogue' %}">Catalogue</a></li>
+        {# STEP 8 | menu: Requests #}
+        {% if is_customer or is_ops or is_eng or is_admin or is_auditor %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'request_list' %}">Requests</a></li>
+        {% endif %}
+        {# END #}
+        {# STEP 9 | menu: Services #}
+        <li class="nav-item"><a class="nav-link" href="{% url 'instance_list' %}">Services</a></li>
+        {# END #}
+        {# STEP 10 | menu: Tickets #}
+        <li class="nav-item"><a class="nav-link" href="{% url 'ticket_list' %}">Tickets</a></li>
+        {# END #}
+        {# STEP 11 | menu: Dashboard, reports, audit, admin #}
+        {% if not is_customer %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+        {% endif %}
+        {% if is_ops or is_admin or is_auditor %}
+        <li class="nav-item"><a class="nav-link"
+            href="{% url 'report_services' %}">Report: Services</a></li>
+        <li class="nav-item"><a class="nav-link"
+            href="{% url 'report_performance' %}">Report: Performance</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'audit_list' %}">Audit</a></li>
+        {% endif %}
+        {% if is_admin %}
+        <li class="nav-item"><a class="nav-link" href="/admin/">Admin</a></li>
+        {% endif %}
+        {# END #}
+        {# NEW MENU LINKS GO ABOVE THIS LINE #}
+        {% endif %}
+      </ul>
+      {% if user.is_authenticated %}
+      <span class="navbar-text me-3 text-white-50">{{ user.username }} ({{ role|default:"no role" }})</span>
+      <form method="post" action="{% url 'logout' %}" class="d-inline">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-light">Log out</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  {% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+    {{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="container pb-4">
+  JJK Nebula Cloud prototype. Simulated services only. Test data only.
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

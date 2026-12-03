@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>New support ticket</h2>
+<form method="post" class="col-md-7">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-nebula">Create ticket</button>
+  <a class="btn btn-link" href="{% url 'ticket_list' %}">Cancel</a>
+</form>
+{% endblock %}

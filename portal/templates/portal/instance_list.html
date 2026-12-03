@@ -1,0 +1,39 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<h2>Services</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}"
+       placeholder="Search identifier, service, customer"></div>
+  <div class="col-md-3">
+    <select class="form-select" name="status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select class="form-select" name="sort">
+      <option value="-id" {% if sort == "-id" %}selected{% endif %}>Newest first</option>
+      <option value="status" {% if sort == "status" %}selected{% endif %}>Status</option>
+      <option value="tenant__name" {% if sort == "tenant__name" %}selected{% endif %}>Customer</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-nebula w-100">Filter</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-striped bg-white">
+  <tr><th>Identifier</th><th>Customer</th><th>Service</th><th>Status</th><th>Started</th><th></th></tr>
+  {% for i in rows %}
+  <tr>
+    <td>{{ i.identifier }} {% if i.simulated %}<span class="badge badge-sim">SIMULATED</span>{% endif %}</td>
+    <td>{{ i.tenant.name }}</td><td>{{ i.offering.name }}</td>
+    <td><span class="badge bg-{{ i.badge }}">{{ i.status_label }}</span></td>
+    <td>{{ i.started_at|date:"Y-m-d"|default:"-" }}</td>
+    <td><a href="{% url 'instance_detail' i.pk %}">Open</a></td>
+  </tr>
+  {% empty %}<tr><td colspan="6">No services found.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}
