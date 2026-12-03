@@ -10,6 +10,7 @@
   {% if o.quote_required %}(a quotation is required){% endif %}</p>
 <p class="text-muted">Prices are indicative only. No uptime or support-time promise is made.</p>
 {# STEP 8 | above the "Back to catalogue" link #}
+<a class="btn btn-nebula" href="{% url 'request_create' %}?offering={{ o.pk }}">Request this service</a>
 {% if is_customer %}
 <a class="btn btn-nebula" href="{% url 'request_create' %}?offering={{ o.pk }}">Request this service</a>
 {% endif %}
