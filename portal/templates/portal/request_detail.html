@@ -12,6 +12,7 @@
   <p><strong>Configuration notes:</strong><br>{{ req.config_notes|linebreaksbr }}</p>
   {% if req.review_note %}<p><strong>Review note:</strong> {{ req.review_note }}</p>{% endif %}
   {# STEP 9 | inside the card, after the Review note line #}
+  <p><a href="{% url 'instance_detail' req.instance.pk %}">Open the service record</a></p>
   {% if req.instance %}
   <p><a href="{% url 'instance_detail' req.instance.pk %}">Open the service record</a></p>
   {% endif %}
